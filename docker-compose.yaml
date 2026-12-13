@@ -6,7 +6,7 @@ services:
     ports:
       - 8080:8080
     volumes:
-      - ./config/nginx/nginx.conf:/etc/nginx/templates/default.conf.template
+      - ${PWD}/config/nginx:/etc/nginx/conf.d
     security_opt:
       - no-new-privileges
     cap_drop:
@@ -18,9 +18,9 @@ services:
     init: true
     container_name: seerr
     environment:
-      - TZ=${TZ}
-      - LOG_LEVEL=debug
-      - API_KEY=${SEERR_API_KEY}
+      TZ: ${TZ}
+      LOG_LEVEL: debug
+      API_KEY: ${SEERR_API_KEY}
     volumes:
       - ${PERSISTENCE_DIR}/seerr:/app/config
     healthcheck:
@@ -41,16 +41,16 @@ services:
     image: ghcr.io/home-operations/radarr:rolling
     container_name: radarr
     environment:
-      - TZ=${TZ}
-      - PUID=${UID}
-      - PGID=${GID}
-      - UMASK=022
-      - RADARR__SERVER__URLBASE=/radarr
-      - RADARR__SERVER__ALLOWEDHOSTS=radarr,${BASE_DOMAIN}
-      - RADARR__AUTH__APIKEY=${RADARR_API_KEY}
-      - RADARR__AUTH__ENABLED=True
-      - RADARR__AUTH__METHOD=Basic
-      - RADARR__AUTH__REQUIRED=disabledForLocalAddresses
+      TZ: ${TZ}
+      PUID: ${UID}
+      PGID: ${GID}
+      UMASK: '022'
+      RADARR__SERVER__URLBASE: /radarr
+      RADARR__SERVER__ALLOWEDHOSTS: radarr,${BASE_DOMAIN}
+      RADARR__AUTH__APIKEY: ${RADARR_API_KEY}
+      RADARR__AUTH__ENABLED: 'True'
+      RADARR__AUTH__METHOD: OIDC
+      RADARR__AUTH__REQUIRED: DisabledForLocalAddresses
     volumes:
       - ${PERSISTENCE_DIR}/radarr:/config
       - ${MEDIA_DIR}:/data
@@ -67,16 +67,16 @@ services:
     image: ghcr.io/home-operations/sonarr:rolling
     container_name: sonarr
     environment:
-      - TZ=${TZ}
-      - PUID=${UID}
-      - PGID=${GID}
-      - UMASK=022
-      - SONARR__SERVER__URLBASE=/sonarr
-      - SONARR__SERVER__ALLOWEDHOSTS=sonarr,${BASE_DOMAIN}
-      - SONARR__AUTH__APIKEY=${SONARR_API_KEY}
-      - SONARR__AUTH__ENABLED=True
-      - SONARR__AUTH__METHOD=Basic
-      - SONARR__AUTH__REQUIRED=disabledForLocalAddresses
+      TZ: ${TZ}
+      PUID: ${UID}
+      PGID: ${GID}
+      UMASK: '022'
+      SONARR__SERVER__URLBASE: /sonarr
+      SONARR__SERVER__ALLOWEDHOSTS: sonarr,${BASE_DOMAIN}
+      SONARR__AUTH__APIKEY: ${SONARR_API_KEY}
+      SONARR__AUTH__ENABLED: 'True'
+      SONARR__AUTH__METHOD: OIDC
+      SONARR__AUTH__REQUIRED: DisabledForLocalAddresses
     volumes:
       - ${PERSISTENCE_DIR}/sonarr:/config
       - ${MEDIA_DIR}:/data
@@ -93,16 +93,16 @@ services:
     image: ghcr.io/home-operations/prowlarr:rolling
     container_name: prowlarr
     environment:
-      - TZ=${TZ}
-      - PUID=${UID}
-      - PGID=${GID}
-      - UMASK=022
-      - PROWLARR__SERVER__URLBASE=/prowlarr
-      - PROWLARR__SERVER__ALLOWEDHOSTS=prowlarr,${BASE_DOMAIN}
-      - PROWLARR__AUTH__APIKEY=${PROWLARR_API_KEY}
-      - PROWLARR__AUTH__ENABLED=True
-      - PROWLARR__AUTH__METHOD=Basic
-      - PROWLARR__AUTH__REQUIRED=disabledForLocalAddresses
+      TZ: ${TZ}
+      PUID: ${UID}
+      PGID: ${GID}
+      UMASK: '022'
+      PROWLARR__SERVER__URLBASE: /prowlarr
+      PROWLARR__SERVER__ALLOWEDHOSTS: prowlarr,${BASE_DOMAIN}
+      PROWLARR__AUTH__APIKEY: ${PROWLARR_API_KEY}
+      PROWLARR__AUTH__ENABLED: 'True'
+      PROWLARR__AUTH__METHOD: External
+      PROWLARR__AUTH__REQUIRED: DisabledForLocalAddresses
     volumes:
       - ${PERSISTENCE_DIR}/prowlarr:/config
     healthcheck:
@@ -118,11 +118,11 @@ services:
     image: ghcr.io/flaresolverr/flaresolverr:latest
     container_name: flaresolverr
     environment:
-      - TZ=${TZ}
-      - LOG_LEVEL=info
-      - LOG_FILE=none
-      - LOG_HTML=false
-      - CAPTCHA_SOLVER=none
+      TZ: ${TZ}
+      LOG_LEVEL: info
+      LOG_FILE: none
+      LOG_HTML: false
+      CAPTCHA_SOLVER: none
     volumes:
       - ${PERSISTENCE_DIR}/flaresolverr:/config
     tmpfs:
@@ -134,10 +134,10 @@ services:
   qbittorrent-init:
     image: docker.io/python:3.12-alpine
     environment:
-      - QBIT_API_KEY=${QBIT_API_KEY}
+      QBIT_API_KEY: ${QBIT_API_KEY}
     volumes:
       - ${PERSISTENCE_DIR}/qbittorrent:/config
-      - ./config/qbittorrent/init.py:/init.py:ro
+      - ${PWD}/config/qbittorrent/init.py:/init.py:ro
     user: ${UID}:${GID}
     userns_mode: keep-id
     command: python3 /init.py
@@ -146,12 +146,12 @@ services:
     image: ghcr.io/home-operations/qbittorrent:rolling
     container_name: qbittorrent
     environment:
-      - TZ=${TZ}
-      - PUID=${UID}
-      - PGID=${GID}
-      - UMASK=022
-      - WEBUI_PORT=8080
-      - TORRENTING_PORT=6881
+      TZ: ${TZ}
+      PUID: ${UID}
+      PGID: ${GID}
+      UMASK: '022'
+      WEBUI_PORT: 8080
+      TORRENTING_PORT: 6881
     volumes:
       - ${PERSISTENCE_DIR}/qbittorrent:/config
       - ${MEDIA_DIR}/torrents:/data/torrents
@@ -176,9 +176,9 @@ services:
   qbittorrent-config:
     image: curlimages/curl:latest
     environment:
-      - QBIT_API_KEY=${QBIT_API_KEY}
+      QBIT_API_KEY: ${QBIT_API_KEY}
     volumes:
-      - ./config/qbittorrent/preferences.json:/preferences.json:ro
+      - ${PWD}/config/qbittorrent/preferences.json:/preferences.json:ro
     depends_on:
       qbittorrent:
         condition: service_healthy
@@ -193,12 +193,12 @@ services:
   #   image: ghcr.io/home-operations/plex:rolling
   #   container_name: plex
   #   environment:
-  #     - TZ=${TZ}
-  #     - PUID=${UID}
-  #     - PGID=${GID}
-  #     - UMASK=022
-  #     - VERSION=docker
-  #     # - PLEX_CLAIM=
+  #     TZ: ${TZ}
+  #     PUID: ${UID}
+  #     PGID: ${GID}
+  #     UMASK: 022
+  #     VERSION: docker
+  #     # PLEX_CLAIM:
   #   volumes:
   #     - ${PERSISTENCE_DIR}/plex:/config
   #     - ${MEDIA_DIR}/media:/data/media
@@ -222,17 +222,17 @@ services:
     image: ghcr.io/raydak-labs/configarr:latest
     container_name: configarr
     environment:
-      - TZ=${TZ}
-      - CONFIGARR_ENABLE_MERGE=true
-      - SEERR_API_KEY=${SEERR_API_KEY}
-      - RADARR_API_KEY=${RADARR_API_KEY}
-      - SONARR_API_KEY=${SONARR_API_KEY}
-      - PROWLARR_API_KEY=${PROWLARR_API_KEY}
-      - QBIT_API_KEY=${QBIT_API_KEY}
-      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
-      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID}
+      TZ: ${TZ}
+      CONFIGARR_ENABLE_MERGE: true
+      SEERR_API_KEY: ${SEERR_API_KEY}
+      RADARR_API_KEY: ${RADARR_API_KEY}
+      SONARR_API_KEY: ${SONARR_API_KEY}
+      PROWLARR_API_KEY: ${PROWLARR_API_KEY}
+      QBIT_API_KEY: ${QBIT_API_KEY}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID}
     volumes:
-      - ./config/configarr:/app/config
+      - ${PWD}/config/configarr:/app/config
       - ${PERSISTENCE_DIR}/configarr:/app/repos
     # depends_on:
     #   seerr:

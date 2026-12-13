@@ -13,6 +13,7 @@ if filename=$(readlink /etc/localtime); then
     echo "$timezone"
 else  # compare files by contents
     # https://stackoverflow.com/questions/12521114/getting-the-canonical-time-zone-name-in-shell-script#comment88637393_12523283
-    find /usr/share/zoneinfo -type f ! -regex ".*/Etc/.*" -exec \
-        cmp -s {} /etc/localtime \; -print | sed -e 's@.*/zoneinfo/@@' | head -n1
+    # trailing slash follows the symlink on macOS; -quit avoids SIGPIPE from head
+    find /usr/share/zoneinfo/ -type f ! -regex ".*/Etc/.*" -exec \
+        cmp -s {} /etc/localtime \; -print -quit | sed -e 's@.*/zoneinfo/@@'
 fi

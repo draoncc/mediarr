@@ -34,7 +34,7 @@ ifeq (,$(wildcard .env))
 
 	@mkdir -p $(PERSISTENCE_DIR)/configarr
 	@mkdir -p $(PERSISTENCE_DIR)/flaresolverr
-	@mkdir -p $(PERSISTENCE_DIR)/plex
+	# @mkdir -p $(PERSISTENCE_DIR)/plex
 	@mkdir -p $(PERSISTENCE_DIR)/prowlarr
 	@mkdir -p $(PERSISTENCE_DIR)/qbittorrent
 	@mkdir -p $(PERSISTENCE_DIR)/radarr

@@ -189,34 +189,34 @@ services:
           -H "Authorization: Bearer $${QBIT_API_KEY}" \
           --data-urlencode "json@/preferences.json"
   # ---------------------------------------------------------------------------
-  plex:
-    image: ghcr.io/home-operations/plex:rolling
-    container_name: plex
-    environment:
-      - TZ=${TZ}
-      - PUID=${UID}
-      - PGID=${GID}
-      - UMASK=022
-      - VERSION=docker
-      # - PLEX_CLAIM=
-    volumes:
-      - ${PERSISTENCE_DIR}/plex:/config
-      - ${MEDIA_DIR}/media:/data/media
-    ports:
-      - 32400:32400
-      - 1900:1900/udp
-      - 5353:5353/udp
-      - 8324:8324
-      - 32410:32410/udp
-      - 32412:32412/udp
-      - 32413:32413/udp
-      - 32414:32414/udp
-      - 32469:324
-    user: ${UID}:${GID}
-    userns_mode: keep-id
-    security_opt:
-      - no-new-privileges
-    restart: unless-stopped
+  # plex:
+  #   image: ghcr.io/home-operations/plex:rolling
+  #   container_name: plex
+  #   environment:
+  #     - TZ=${TZ}
+  #     - PUID=${UID}
+  #     - PGID=${GID}
+  #     - UMASK=022
+  #     - VERSION=docker
+  #     # - PLEX_CLAIM=
+  #   volumes:
+  #     - ${PERSISTENCE_DIR}/plex:/config
+  #     - ${MEDIA_DIR}/media:/data/media
+  #   ports:
+  #     - 32400:32400
+  #     - 1900:1900/udp
+  #     - 5353:5353/udp
+  #     - 8324:8324
+  #     - 32410:32410/udp
+  #     - 32412:32412/udp
+  #     - 32413:32413/udp
+  #     - 32414:32414/udp
+  #     - 32469:324
+  #   user: ${UID}:${GID}
+  #   userns_mode: keep-id
+  #   security_opt:
+  #     - no-new-privileges
+  #   restart: unless-stopped
   # ---------------------------------------------------------------------------
   configarr:
     image: ghcr.io/raydak-labs/configarr:latest

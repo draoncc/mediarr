@@ -221,6 +221,8 @@ prowlarr:
           enable: true
           sync_profile: Standard
           priority: 25
+          tags:
+            - flaresolverr
 
     notifications:
       update_password: false

@@ -21,6 +21,7 @@ QBIT_API_KEY=qbt_$(shell LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 28)
 TELEGRAM_BOT_TOKEN=
 TELEGRAM_CHAT_ID=
 endef
+export DOTENV
 
 init:
 ifeq (,$(wildcard .env))
@@ -28,8 +29,8 @@ ifeq (,$(wildcard .env))
 	$(eval MEDIA_DIR ?= $(shell read -p "Media directory: " pwd; echo $$pwd))
 	$(eval PERSISTENCE_DIR ?= $(shell read -p "Persistence directory: " pwd; echo $$pwd))
 
-	$(file > .env,$(DOTENV))
-endif
+    export $(DOTENV)
+    @printf '%s\n' "$$DOTENV" > .env
 
 	@mkdir -p $(PERSISTENCE_DIR)/configarr
 	@mkdir -p $(PERSISTENCE_DIR)/flaresolverr
@@ -47,6 +48,7 @@ endif
 	@mkdir -p $(MEDIA_DIR)/media/tv
 
 	$(info Initial setup complete; amend missing configuration in .env before continuing)
+endif
 
 up:
 	podman compose up -d

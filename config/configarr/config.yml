@@ -1,0 +1,224 @@
+x-download-clients:
+  qb_base: &qb_base
+    name: "qBittorrent"
+    type: qbittorrent
+    enable: true
+    priority: 1
+    remove_completed_downloads: true
+    remove_failed_downloads: true
+    # YAML does a shallow merge, thus we must declare another anchor for the
+    # nested dictionary if we plan to override values in it
+    fields: &qb_fields
+      host: qbittorrent
+      port: 8080
+      useSsl: false
+      apiKey: !env QBIT_API_KEY
+
+x-notifications:
+  telegram_base: &telegram_base  
+    name: "Telegram"
+    type: Telegram
+    fields: &telegram_fields
+      botToken: !env TELEGRAM_BOT_TOKEN
+      chatId: !env TELEGRAM_CHAT_ID
+      includeAppNameInTitle: true
+
+  radarr_events: &radarr_events
+    on_grab: true
+    on_download: true
+    on_upgrade: true
+    on_movie_added: true
+    on_movie_file_delete: true
+    on_movie_file_delete_for_upgrade: true
+    on_health_issue: true
+    on_health_restored: true
+    on_application_update: true
+    on_manual_interaction_required: true
+  sonarr_events: &sonarr_events
+    on_grab: true
+    on_download: true
+    on_upgrade: true
+    on_import_complete: true
+    on_series_add: true
+    on_series_delete: true
+    on_episode_file_delete: true
+    on_episode_file_delete_for_upgrade: true
+    on_health_issue: true
+    on_health_restored: true
+    on_application_update: true
+    on_manual_interaction_required: true
+  prowlarr_events: &prowlarr_events
+    on_grab: true
+    on_health_issue: true
+    on_health_restored: true
+    on_application_update: true
+
+# Radarr ----------------------------------------------------------------------
+radarr:
+  main:
+    base_url: http://radarr:7878
+    api_key: !env RADARR_API_KEY
+    root_folders:
+      - /data/media/movies
+    media_naming:
+      folder: plex-imdb
+      movie:
+        rename: true
+        standard: plex-imdb
+    delete_unmanaged_tags:
+      enabled: true
+    quality_definition:
+      type: movie
+    include:
+      - template: e8c5acb741363a0dbda67d3978f4912f
+        source: TRASH # web-1080p
+      - template: 0537bd27bcf8da604f30a862343b1742
+        source: TRASH # web-2160p
+
+    download_clients:
+      update_password: true
+      delete_unmanaged:
+        enabled: true
+      data:
+        - <<: *qb_base
+          fields:
+            <<: *qb_fields
+      config:
+        enable_completed_download_handling: true
+        auto_redownload_failed: false
+        check_for_finished_download_interval: 1
+
+    notifications:
+      update_password: true
+      delete_unmanaged:
+        enabled: true
+      data:
+        - <<: *telegram_base
+          fields:
+            <<: *telegram_fields
+            metadataLinks: [1]
+          events: *radarr_events
+
+# Sonarr ----------------------------------------------------------------------
+sonarr:
+  main:
+    base_url: http://sonarr:8989
+    api_key: !env SONARR_API_KEY
+    root_folders:
+      - /data/media/tv
+    media_naming:
+      series: plex-imdb
+      season: default
+      episodes:
+        rename: true
+        standard: default
+        daily: default
+        anime: default
+    delete_unmanaged_tags:
+      enabled: true
+    quality_definition:
+      type: series
+    include:
+      - template: 72dae194fc92bf828f32cde7744e51a1
+        source: TRASH # web-1080p
+      - template: d1498e7d189fbe6c7110ceaabb7473e6
+        source: TRASH # web-2160p
+
+    download_clients:
+      update_password: true
+      delete_unmanaged:
+        enabled: true
+      data:
+        - <<: *qb_base
+          fields:
+            <<: *qb_fields
+      config:
+        enable_completed_download_handling: true
+        auto_redownload_failed: false
+
+    notifications:
+      update_password: true
+      delete_unmanaged:
+        enabled: true
+      data:
+        - <<: *telegram_base
+          fields:
+            <<: *telegram_fields
+            metadataLinks: [0]
+            linkPreview: [0]
+          events: *sonarr_events
+
+# Prowlarr --------------------------------------------------------------------
+prowlarr:
+  main:
+    base_url: http://prowlarr:9696
+    api_key: !env PROWLARR_API_KEY
+    tags:
+      - flaresolverr
+    delete_unmanaged_tags:
+      enabled: true
+
+    applications:
+      sync_indexers: true
+      delete_unmanaged:
+        enabled: true
+      data:
+        - name: Radarr
+          type: Radarr
+          sync_level: fullSync
+          fields:
+            prowlarrUrl: http://prowlarr:9696
+            baseUrl: http://radarr:7878
+            apiKey: !env RADARR_API_KEY
+            syncCategories: [2000, 2010, 2020, 2030, 2040, 2045, 2050, 2060, 2070, 2080, 2090]
+        - name: Sonarr
+          type: Sonarr
+          sync_level: fullSync
+          fields:
+            prowlarrUrl: http://prowlarr:9696
+            baseUrl: http://sonarr:8989
+            apiKey: !env SONARR_API_KEY
+            syncCategories: [5000, 5010, 5020, 5030, 5040, 5045, 5050, 5090]
+            animeSyncCategories: [5070]
+
+    sync_profiles:
+      delete_unmanaged:
+        enabled: true
+      data:
+        - name: Standard
+          enable_rss: true
+          enable_automatic_search: true
+          enable_interactive_search: true
+          minimum_seeders: 1
+
+    indexer_proxies:
+      delete_unmanaged:
+        enabled: true
+      data:
+        - name: FlareSolverr
+          type: FlareSolverr
+          fields:
+            host: http://flaresolverr:8191
+            requestTimeout: 60
+          tags:
+            - flaresolverr
+
+    indexers:
+      delete_unmanaged:
+        enabled: true
+      data:
+        - name: 1337x
+          definition: 1337x
+          enable: true
+          sync_profile: Standard
+          priority: 25
+
+    notifications:
+      update_password: false
+      delete_unmanaged:
+        enabled: true
+      data:
+        - <<: *telegram_base
+          fields:
+            <<: *telegram_fields
+          events: *prowlarr_events

@@ -1,0 +1,10 @@
+{
+  "save_path": "/data/torrents/complete",
+  "temp_path_enabled": true,
+  "temp_path": "/data/torrents/incomplete",
+  "max_ratio_enabled": true,
+  "max_ratio": 0,
+  "max_seeding_time_enabled": true,
+  "max_seeding_time": 0,
+  "max_ratio_act": 0
+}

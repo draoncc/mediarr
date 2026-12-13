@@ -48,9 +48,7 @@ services:
       RADARR__SERVER__URLBASE: /radarr
       RADARR__SERVER__ALLOWEDHOSTS: radarr,${BASE_DOMAIN}
       RADARR__AUTH__APIKEY: ${RADARR_API_KEY}
-      RADARR__AUTH__ENABLED: 'True'
-      RADARR__AUTH__METHOD: OIDC
-      RADARR__AUTH__REQUIRED: DisabledForLocalAddresses
+      RADARR__AUTH__METHOD: External
     volumes:
       - ${PERSISTENCE_DIR}/radarr:/config
       - ${MEDIA_DIR}:/data
@@ -74,9 +72,7 @@ services:
       SONARR__SERVER__URLBASE: /sonarr
       SONARR__SERVER__ALLOWEDHOSTS: sonarr,${BASE_DOMAIN}
       SONARR__AUTH__APIKEY: ${SONARR_API_KEY}
-      SONARR__AUTH__ENABLED: 'True'
-      SONARR__AUTH__METHOD: OIDC
-      SONARR__AUTH__REQUIRED: DisabledForLocalAddresses
+      SONARR__AUTH__METHOD: External
     volumes:
       - ${PERSISTENCE_DIR}/sonarr:/config
       - ${MEDIA_DIR}:/data
@@ -100,9 +96,7 @@ services:
       PROWLARR__SERVER__URLBASE: /prowlarr
       PROWLARR__SERVER__ALLOWEDHOSTS: prowlarr,${BASE_DOMAIN}
       PROWLARR__AUTH__APIKEY: ${PROWLARR_API_KEY}
-      PROWLARR__AUTH__ENABLED: 'True'
       PROWLARR__AUTH__METHOD: External
-      PROWLARR__AUTH__REQUIRED: DisabledForLocalAddresses
     volumes:
       - ${PERSISTENCE_DIR}/prowlarr:/config
     healthcheck:

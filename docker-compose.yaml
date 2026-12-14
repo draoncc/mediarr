@@ -99,6 +99,7 @@ services:
       PROWLARR__AUTH__METHOD: External
     volumes:
       - ${PERSISTENCE_DIR}/prowlarr:/config
+      - ./config/prowlarr:/config/Definitions/Custom
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:9696/ping"]
       interval: 15s

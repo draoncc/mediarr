@@ -220,6 +220,13 @@ prowlarr:
       delete_unmanaged:
         enabled: true
       data:
+        - name: EXT Torrents
+          definition: exttorrents
+          enable: true
+          sync_profile: Standard
+          priority: 20
+          tags:
+            - flaresolverr
         - name: 1337x
           definition: 1337x
           enable: true

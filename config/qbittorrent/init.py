@@ -18,7 +18,7 @@ for section in ("LegalNotice", "WebUI"):
 
 cfg.set("LegalNotice", "Accepted", "true")
 cfg.set("WebUI", "AuthSubnetWhitelistEnabled", "true")
-cfg.set("WebUI", "AuthSubnetWhitelist", "172.16.0.0/12, 192.168.0.0/16")
+cfg.set("WebUI", "AuthSubnetWhitelist", "172.16.0.0/12, 192.168.0.0/16, 10.89.0.0/24")
 cfg.set("WebUI", "LocalHostAuth", "false")
 cfg.set("WebUI", "APIKey", api_key)
 

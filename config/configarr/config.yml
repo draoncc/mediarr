@@ -74,6 +74,8 @@ radarr:
         source: TRASH # web-1080p
       - template: 0537bd27bcf8da604f30a862343b1742
         source: TRASH # web-2160p
+      - template: 05fbf054ac8ad0303335026cc2632f1a
+        source: TRASH # web-2160p web-1080p
 
     download_clients:
       update_password: true
@@ -123,6 +125,8 @@ sonarr:
         source: TRASH # web-1080p
       - template: d1498e7d189fbe6c7110ceaabb7473e6
         source: TRASH # web-2160p
+      - template: c4cadd6b35b95f62c3d47a408e53e2f7
+        source: TRASH # web-2160p web-1080p
 
     download_clients:
       update_password: true

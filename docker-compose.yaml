@@ -7,6 +7,7 @@ services:
       - 8080:8080
     volumes:
       - ${PWD}/config/nginx:/etc/nginx/conf.d
+      - ${PWD}/config/nginx/html:/usr/share/nginx/html:ro
     security_opt:
       - no-new-privileges
     cap_drop:

@@ -14,6 +14,29 @@ services:
       - ALL
     restart: unless-stopped
   # ---------------------------------------------------------------------------
+  gluetun:
+    image: docker.io/qmcgaw/gluetun:latest
+    container_name: gluetun
+    environment:
+      - TZ=${TZ}
+      - VPN_SERVICE_PROVIDER=private internet access
+      - OPENVPN_USER=${PIA_USERNAME}
+      - OPENVPN_PASSWORD=${PIA_PASSWORD}
+      - SERVER_REGIONS=Netherlands
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    volumes:
+      - ${PERSISTENCE_DIR}/gluetun:/gluetun
+    healthcheck:
+      test: ["CMD-SHELL", "/gluetun-entrypoint healthcheck"]
+      interval: 15s
+    security_opt:
+      - no-new-privileges
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    restart: unless-stopped
+  # ---------------------------------------------------------------------------
   seerr:
     image: ghcr.io/seerr-team/seerr:latest
     init: true
@@ -141,6 +164,7 @@ services:
   qbittorrent:
     image: ghcr.io/home-operations/qbittorrent:rolling
     container_name: qbittorrent
+    network_mode: service:gluetun
     environment:
       TZ: ${TZ}
       PUID: ${UID}
@@ -178,10 +202,12 @@ services:
     depends_on:
       qbittorrent:
         condition: service_healthy
+      gluetun:
+        condition: service_healthy
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
-        curl -fsS -X POST http://qbittorrent:8080/api/v2/app/setPreferences \
+        curl -fsS -X POST http://gluetun:8080/api/v2/app/setPreferences \
           -H "Authorization: Bearer $${QBIT_API_KEY}" \
           --data-urlencode "json@/preferences.json"
   # ---------------------------------------------------------------------------

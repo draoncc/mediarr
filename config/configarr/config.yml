@@ -9,7 +9,7 @@ x-download-clients:
     # YAML does a shallow merge, thus we must declare another anchor for the
     # nested dictionary if we plan to override values in it
     fields: &qb_fields
-      host: qbittorrent
+      host: gluetun
       port: 8080
       useSsl: false
       apiKey: !env QBIT_API_KEY

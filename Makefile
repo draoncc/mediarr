@@ -18,6 +18,9 @@ SONARR_API_KEY=$(shell LC_ALL=C tr -dc 'a-f0-9' </dev/urandom | head -c 32)
 PROWLARR_API_KEY=$(shell LC_ALL=C tr -dc 'a-f0-9' </dev/urandom | head -c 32)
 QBIT_API_KEY=qbt_$(shell LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 28)
 
+PIA_USERNAME=
+PIA_PASSWORD=
+
 TELEGRAM_BOT_TOKEN=
 TELEGRAM_CHAT_ID=
 endef
@@ -34,6 +37,7 @@ ifeq (,$(wildcard .env))
 
 	@mkdir -p $(PERSISTENCE_DIR)/configarr
 	@mkdir -p $(PERSISTENCE_DIR)/flaresolverr
+	@mkdir -p $(PERSISTENCE_DIR)/gluetun
 	# @mkdir -p $(PERSISTENCE_DIR)/plex
 	@mkdir -p $(PERSISTENCE_DIR)/prowlarr
 	@mkdir -p $(PERSISTENCE_DIR)/qbittorrent
